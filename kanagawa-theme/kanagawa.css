@@ -440,16 +440,63 @@ body:not(.theme-light) .monaco-editor .line-delete {
 /* ============================================================================
    2. Chrome: Title Bar & Sidebar (NO blur — crisp translucent tint)
    ============================================================================ */
-[data-testid="title-menu-bar"] {
+[data-testid="title-menu-bar"],
+body:not(.theme-light):has([data-testid="title-menu-bar"]) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
   background: rgba(13, 17, 25, 0.74) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-bottom: none !important;
 }
 
-body.theme-light [data-testid="title-menu-bar"] {
+body.theme-light [data-testid="title-menu-bar"],
+body.theme-light:has([data-testid="title-menu-bar"]) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
   background: rgba(235, 229, 194, 0.82) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-bottom: none !important;
+}
+
+body:not(:has([data-testid="title-menu-bar"])) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+}
+
+body:not([data-has-browser-hole="true"]):not(:has([data-testid="title-menu-bar"])) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
+  top: 7px !important;
+  right: 6px !important;
+}
+
+body:not(:has([data-testid="title-menu-bar"])) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) button {
+  border-radius: 8px !important;
+}
+
+body:not(.theme-light) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
+  color: var(--kw-fujiWhite) !important;
+}
+
+body.theme-light > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
+  color: var(--kl-ink1) !important;
+}
+
+body > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) button {
+  background-color: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+
+body:not(.theme-light) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) button:not(:is([aria-label="Close"], [title="Close"])):hover {
+  background-color: rgba(126, 156, 216, 0.18) !important;
+}
+
+body.theme-light > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) button:not(:is([aria-label="Close"], [title="Close"])):hover {
+  background-color: rgba(67, 67, 108, 0.14) !important;
+}
+
+body > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) button:is([aria-label="Close"], [title="Close"]):hover {
+  background-color: rgba(232, 36, 36, 0.86) !important;
+  color: #ffffff !important;
 }
 
 :is([data-testid="conversation-list-sidebar"], [data-testid="settings-sidebar"], div[role="navigation"][aria-label="Sidebar"]):not([role="navigation"] [data-testid="conversation-list-sidebar"]) {

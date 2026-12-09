@@ -14,7 +14,7 @@ $Backup    = Join-Path $Resources 'app.asar.pixel-backup'
 function Write-Step($msg) { Write-Host "[kanagawa] $msg" -ForegroundColor Cyan }
 function Fail($msg) { Write-Host "[kanagawa] ERROR / LOI: $msg" -ForegroundColor Red; exit 1 }
 
-$procs = @(Get-Process -Name 'Antigravity', 'language_server' -ErrorAction SilentlyContinue)
+$procs = @(Get-Process -Name 'Antigravity', 'language_server*' -ErrorAction SilentlyContinue)
 if ($procs.Count -gt 0) {
     if ($KillRunning) {
         Write-Step "Stopping running Antigravity / Dang dong Antigravity..."

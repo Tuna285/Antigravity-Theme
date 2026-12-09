@@ -3783,7 +3783,7 @@ ${fontFaceCss("ui")}
  * Theme-aware variant of the stock loading overlay. Same contract as
  * loadingOverlay.attachLoadingOverlay; falls back to the original on error.
  */
-function attachPixelLoadingOverlay(win, foregroundColor, backgroundColor) {
+function attachPixelLoadingOverlay(win, foregroundColor, backgroundColor, options) {
     try {
         // Derived from the color rather than matched against a literal: the
         // installer rewrites these constants, so an equality check would break.
@@ -3825,7 +3825,7 @@ function attachPixelLoadingOverlay(win, foregroundColor, backgroundColor) {
     catch (e) {
         console.error("[pixel-theme] pixel overlay failed, using stock overlay:", e);
         try {
-            require("./loadingOverlay").attachLoadingOverlay(win, foregroundColor, backgroundColor);
+            require("./loadingOverlay").attachLoadingOverlay(win, foregroundColor, backgroundColor, options);
         }
         catch (e2) {
             console.error("[pixel-theme] stock overlay also failed:", e2);

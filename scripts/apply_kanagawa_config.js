@@ -575,16 +575,31 @@ function mixRgb(rgbA, rgbB, weightA) {
   ].join(", ");
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function samePalette(a, b, keys) {
+  if (!a || !b) return false;
+  return keys.every((k) => a[k] === b[k]);
+}
+
 function buildSurfaceOverrideBlock(cfg) {
   const def = PRESETS["kanagawa-wave"];
-  const d = cfg.dark;
-  const l = cfg.light;
+  const d = cfg.dark || {};
+  const l = cfg.light || {};
   const changed =
-    JSON.stringify(d) !== JSON.stringify(def.dark) ||
-    JSON.stringify(l) !== JSON.stringify(def.light);
+    !samePalette(d, def.dark, Object.keys(def.dark)) ||
+    !samePalette(l, def.light, Object.keys(def.light));
 
   if (!changed) return "";
 
+  const dChrome = hexToRgb(d.chromeBg) || "19, 23, 32";
   const dSurf = hexToRgb(d.surfaceBase) || "17, 22, 31";
   const dSide = hexToRgb(d.sidebarBase) || "14, 18, 26";
   const dOver = hexToRgb(d.overlayBase) || "15, 20, 29";
@@ -597,6 +612,9 @@ function buildSurfaceOverrideBlock(cfg) {
   const dCompLeft = mixRgb(dAqua, dSurf, 0.22);
   const dCompRight = mixRgb(dPrimary, dSurf, 0.20);
 
+  const lChrome = hexToRgb(l.chromeBg) || "229, 221, 176";
+  const lPaper0 = hexToRgb(l.paper0) || "213, 206, 163";
+  const lPaper3 = hexToRgb(l.paper3) || "242, 236, 188";
   const lSurf = hexToRgb(l.surfaceBase) || "247, 243, 214";
   const lSide = hexToRgb(l.sidebarBase) || "235, 229, 194";
   const lOver = hexToRgb(l.overlayBase) || "242, 236, 188";
@@ -611,6 +629,7 @@ body[data-agy-theme]:not(.theme-light),
 body[data-agy-theme]:not(.theme-light) .agy-inset-shell {
   --sidebar: rgba(${dSide}, 0.64) !important;
   --sidebar-secondary: rgba(${dSel}, 0.72) !important;
+  --sidebar-muted: rgba(${dSel}, 0.56) !important;
   --card: rgba(${dSurf}, 0.68) !important;
   --card-border: rgba(${dBlue}, 0.16) !important;
   --card-edge: rgba(${dAqua}, 0.14) !important;
@@ -621,15 +640,63 @@ body[data-agy-theme]:not(.theme-light) .agy-inset-shell {
   --onyx-well: rgba(${dSel}, 0.45) !important;
   --onyx-raised: rgba(${dSurf}, 0.90) !important;
   --onyx-selected: rgba(${dSel}, 0.82) !important;
+  --onyx-key: rgba(${dSel}, 0.85) !important;
 }
 body:not(.theme-light)::before {
   background-image:
     radial-gradient(48% 46% at 86% 18%, rgba(${dScrim}, 0.14) 0%, rgba(${dScrim}, 0.54) 100%),
     linear-gradient(108deg, rgba(${dScrim}, 0.56) 0%, rgba(${dScrim}, 0.40) 56%, rgba(${dScrim}, 0.22) 100%) !important;
 }
+body:not(.theme-light) [data-testid="title-menu-bar"],
+body:not(.theme-light):has([data-testid="title-menu-bar"]) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
+  background: rgba(${dChrome}, 0.74) !important;
+}
+body:not(.theme-light):not([data-has-browser-hole="true"]) .browser-hole-ancestor[data-side-panel-focus-scope="true"]:not([data-has-browser-hole="true"]) {
+  background-color: rgba(${dSurf}, 0.42) !important;
+  border-color: rgba(${dAqua}, 0.18) !important;
+}
+body:not(.theme-light):not([data-has-browser-hole="true"]) .agy-sheet[data-side-panel-maximized="true"] .browser-hole-ancestor[data-side-panel-focus-scope="true"]:not([data-has-browser-hole="true"]) {
+  background-color: rgba(${dSurf}, 0.56) !important;
+}
+body:not(.theme-light) [data-side-panel-focus-scope="true"] [class~="bg-card"]:not(button):not([role="button"]):not(a):not(.surface-composer-card):not(.agy-user-bubble):not([class*="user-input"]):not(.agy-overlay):not(.surface-glass) {
+  background-color: rgba(${dSide}, 0.42) !important;
+}
+body:not(.theme-light) .monaco-editor,
+body:not(.theme-light) .monaco-editor-background,
+body:not(.theme-light) .xterm,
+body:not(.theme-light) .xterm-viewport {
+  background-color: rgba(${dSurf}, 0.64) !important;
+}
+body:not(.theme-light) [data-side-panel-focus-scope="true"] :is(.monaco-editor, .monaco-editor-background, .xterm, .xterm-viewport) {
+  background-color: rgba(${dSurf}, 0.34) !important;
+}
 body:not(.theme-light) :is([data-testid="conversation-list-sidebar"], [data-testid="settings-sidebar"], div[role="navigation"][aria-label="Sidebar"]):not([role="navigation"] [data-testid="conversation-list-sidebar"]) {
   background-image: linear-gradient(180deg, rgba(${dSide}, 0.76) 0%, rgba(${dSurf}, 0.54) 55%, rgba(${dScrim}, 0.74) 100%) !important;
   border-color: rgba(${dBlue}, 0.16) !important;
+}
+body:not(.theme-light) [data-testid="conversation-list-sidebar"] div[class*="sticky"],
+body:not(.theme-light) div[role="navigation"][aria-label="Sidebar"] div[class*="sticky"] {
+  background-color: rgba(${dSide}, 0.88) !important;
+}
+body:not(.theme-light) :is(button[data-project-card="true"], [data-testid="project-header"]) {
+  background-color: rgba(${dSel}, 0.56) !important;
+}
+body:not(.theme-light) :is(button[data-project-card="true"], [data-testid="project-header"]):hover {
+  background-color: rgba(${dSel}, 0.76) !important;
+}
+body:not(.theme-light) div[role="navigation"][aria-label="Sidebar"] > div.h-px.shrink-0 {
+  background-color: rgba(${dAqua}, 0.14) !important;
+}
+body:not(.theme-light) div[role="navigation"][aria-label="Sidebar"] :is([data-testid="automations-button"], a[href*="customizations"], [data-testid="settings-button"]):not([class*="bg-sidebar-secondary"]) {
+  background-color: rgba(${dSurf}, 0.28) !important;
+}
+body:not(.theme-light) div[role="navigation"][aria-label="Sidebar"] :is([data-testid="automations-button"], a[href*="customizations"], [data-testid="settings-button"]):hover {
+  background-color: rgba(${dSel}, 0.56) !important;
+  border-color: rgba(${dAqua}, 0.18) !important;
+}
+body:not(.theme-light) :is(a, button, [role="button"])[class*="bg-card"]:not([data-project-card="true"]) {
+  background: linear-gradient(135deg, rgba(${dSel}, 0.88), rgba(${dSurf}, 0.82)) !important;
+  border-color: rgba(${dAqua}, 0.42) !important;
 }
 :is([data-testid="conversation-list-sidebar"], div[role="navigation"][aria-label="Sidebar"]) :is([class~="bg-sidebar-secondary"], [data-selected="true"]) {
   border-color: rgba(${dPrimary}, 0.48) !important;
@@ -644,6 +711,15 @@ html body:not(.theme-light) [data-main-content-header] {
 body:not(.theme-light) :is(.leading-relaxed, [class*="prose"]) {
   background-color: rgba(${dSurf}, 0.68) !important;
   border-color: rgba(${dBlue}, 0.16) !important;
+}
+body:not(.theme-light) :is([class*="code-block"]:not(.code-block), pre > div[class*="rounded-xl"][class*="bg-muted"], pre > div[class*="rounded-lg"][class*="bg-muted"], .leading-relaxed div[class*="rounded-xl"][class*="bg-muted"], .leading-relaxed div[class*="rounded-lg"][class*="bg-muted"]),
+body:not(.theme-light) pre > code:only-child {
+  background-color: rgba(${dSide}, 0.72) !important;
+  border-color: rgba(${dAqua}, 0.24) !important;
+}
+body:not(.theme-light) :is(pre > div[class*="rounded-xl"][class*="bg-muted"], .leading-relaxed div[class*="rounded-xl"][class*="bg-muted"]) > div:first-child {
+  background-color: rgba(${dSel}, 0.42) !important;
+  border-bottom-color: rgba(${dAqua}, 0.16) !important;
 }
 body:not(.theme-light) :is(.surface-composer, [class~="p-px"][class~="bg-card-border"]:not(.agy-user-bubble-frame)) {
   background-color: transparent !important;
@@ -692,11 +768,19 @@ body:not(.theme-light) [role="listbox"] {
   background-color: rgba(${dOver}, 0.96) !important;
   border-color: rgba(${dBlue}, 0.20) !important;
 }
+body:not(.theme-light) .px-menu-item:is(:hover, :focus, [data-highlighted]),
+body:not(.theme-light) .px-listbox-item:is(:hover, :focus, [data-highlighted], [aria-selected="true"]) {
+  background-color: rgba(${dSel}, 0.78) !important;
+}
 
 body.theme-light,
 body.theme-light[data-agy-theme],
 body.theme-light[data-agy-theme] .agy-inset-shell {
+  --secondary: rgba(${lPaper3}, 0.80) !important;
+  --muted: rgba(${lChrome}, 0.72) !important;
   --sidebar: rgba(${lSide}, 0.74) !important;
+  --sidebar-secondary: rgba(${lPaper0}, 0.76) !important;
+  --sidebar-muted: rgba(${lPaper0}, 0.58) !important;
   --card: rgba(${lSurf}, 0.78) !important;
   --card-border: rgba(${lPri}, 0.14) !important;
   --card-edge: rgba(${lPri}, 0.12) !important;
@@ -704,12 +788,84 @@ body.theme-light[data-agy-theme] .agy-inset-shell {
   --glass: rgba(${lSurf}, 0.86) !important;
   --glass-border: rgba(${lPri}, 0.20) !important;
   --onyx-frame: rgba(${lOver}, 0.88) !important;
+  --onyx-well: rgba(${lChrome}, 0.76) !important;
   --onyx-raised: rgba(${lSurf}, 0.92) !important;
+  --onyx-selected: rgba(${lPaper0}, 0.88) !important;
+  --onyx-key: rgba(${lPaper3}, 0.95) !important;
 }
 body.theme-light::before {
   background-image:
     radial-gradient(52% 48% at 86% 18%, rgba(${lScrim}, 0.36) 0%, rgba(${lScrim}, 0.72) 100%),
     linear-gradient(180deg, rgba(${lScrim}, 0.56) 0%, rgba(${lScrim}, 0.72) 100%) !important;
+}
+body.theme-light [data-testid="title-menu-bar"],
+body.theme-light:has([data-testid="title-menu-bar"]) > div:not(#root):has(button:is([aria-label="Minimize"], [title="Minimize"])):has(button:is([aria-label="Close"], [title="Close"])) {
+  background: rgba(${lSide}, 0.82) !important;
+}
+body.theme-light:not([data-has-browser-hole="true"]) .browser-hole-ancestor[data-side-panel-focus-scope="true"]:not([data-has-browser-hole="true"]) {
+  background-color: rgba(${lOver}, 0.66) !important;
+  border-color: rgba(${lPri}, 0.18) !important;
+}
+body.theme-light:not([data-has-browser-hole="true"]) .agy-sheet[data-side-panel-maximized="true"] .browser-hole-ancestor[data-side-panel-focus-scope="true"]:not([data-has-browser-hole="true"]) {
+  background-color: rgba(${lOver}, 0.78) !important;
+}
+body.theme-light [data-side-panel-focus-scope="true"] [class~="bg-card"]:not(button):not([role="button"]):not(a):not(.surface-composer-card):not(.agy-user-bubble):not([class*="user-input"]):not(.agy-overlay):not(.surface-glass) {
+  background-color: rgba(${lSurf}, 0.48) !important;
+}
+html body.theme-light [data-main-content-header] {
+  background-color: rgba(${lSide}, 0.35) !important;
+  border-bottom-color: rgba(${lPri}, 0.12) !important;
+}
+html body.theme-light .agy-sheet[data-sheet-inset] [data-testid="aux-pane-split"] > div:first-child > div.browser-hole-opaque {
+  border-color: rgba(${lPri}, 0.16) !important;
+}
+body.theme-light :is([data-testid="conversation-list-sidebar"], [data-testid="settings-sidebar"], div[role="navigation"][aria-label="Sidebar"]):not([role="navigation"] [data-testid="conversation-list-sidebar"]) {
+  background-image: linear-gradient(180deg, rgba(${lSide}, 0.78) 0%, rgba(${lSide}, 0.64) 55%, rgba(${lChrome}, 0.78) 100%) !important;
+  border-color: rgba(${lPri}, 0.16) !important;
+}
+body.theme-light [data-testid="conversation-list-sidebar"] div[class*="sticky"],
+body.theme-light div[role="navigation"][aria-label="Sidebar"] div[class*="sticky"] {
+  background-color: rgba(${lChrome}, 0.92) !important;
+}
+body.theme-light :is(button[data-project-card="true"], [data-testid="project-header"]) {
+  background-color: rgba(${lPaper0}, 0.42) !important;
+}
+body.theme-light :is(button[data-project-card="true"], [data-testid="project-header"]):hover {
+  background-color: rgba(${lPaper0}, 0.66) !important;
+}
+body.theme-light div[role="navigation"][aria-label="Sidebar"] > div.h-px.shrink-0 {
+  background-color: rgba(${lPri}, 0.14) !important;
+}
+body.theme-light div[role="navigation"][aria-label="Sidebar"] :is([data-testid="automations-button"], a[href*="customizations"], [data-testid="settings-button"]):not([class*="bg-sidebar-secondary"]) {
+  background-color: rgba(${lPaper0}, 0.20) !important;
+}
+body.theme-light div[role="navigation"][aria-label="Sidebar"] :is([data-testid="automations-button"], a[href*="customizations"], [data-testid="settings-button"]):hover {
+  border-color: rgba(${lPri}, 0.14) !important;
+}
+body.theme-light :is(.leading-relaxed, [class*="prose"]) {
+  background-color: rgba(${lSurf}, 0.82) !important;
+  border-color: rgba(${lPri}, 0.14) !important;
+}
+body.theme-light :is(.surface-composer, [class~="p-px"][class~="bg-card-border"]:not(.agy-user-bubble-frame)) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(${lPri}, 0.24) 100%) !important;
+}
+body.theme-light :is(.surface-composer > .surface-composer-card, [class~="p-px"][class~="bg-card-border"]:not(.agy-user-bubble-frame) > [class~="bg-card"]) {
+  background-image: linear-gradient(180deg, rgba(${lSurf}, 0.88) 0%, rgba(${lOver}, 0.80) 100%) !important;
+}
+body.theme-light :is(.agy-user-bubble, [data-testid="user-message-bubble"], [class*="group/user-input-step"] [class*="bg-card-border"] > [class~="bg-card"], [data-testid="user-input-step"] [class*="bg-card-border"] > [class~="bg-card"]) {
+  border-color: rgba(${lPri}, 0.26) !important;
+}
+body.theme-light .agy-user-bubble-frame::before {
+  border-color: rgba(${lPri}, 0.38) !important;
+}
+body.theme-light [class*="code-block"]:not(.code-block),
+body.theme-light pre > div[class*="rounded-xl"][class*="bg-muted"],
+body.theme-light pre > div[class*="rounded-lg"][class*="bg-muted"],
+body.theme-light .leading-relaxed div[class*="rounded-xl"][class*="bg-muted"],
+body.theme-light .leading-relaxed div[class*="rounded-lg"][class*="bg-muted"],
+body.theme-light pre > code:only-child {
+  background-color: rgba(${lSide}, 0.92) !important;
+  border-color: rgba(${lPaper0}, 0.95) !important;
 }
 body.theme-light .agy-overlay,
 body.theme-light .surface-glass,
@@ -719,13 +875,24 @@ body.theme-light [role="listbox"] {
   background-color: rgba(${lOver}, 0.97) !important;
   border-color: rgba(${lPri}, 0.24) !important;
 }
-body.theme-light button.inline-pill,
+body.theme-light .px-menu-item:is(:hover, :focus, [data-highlighted]),
+body.theme-light .px-listbox-item:is(:hover, :focus, [data-highlighted], [aria-selected="true"]) {
+  background-color: rgba(${lPaper0}, 0.85) !important;
+}
+body.theme-light button.inline-pill {
+  background-color: rgba(${lOver}, 0.62) !important;
+  border-color: rgba(${lPri}, 0.22) !important;
+}
 body.theme-light :not(pre) > code {
-  background-color: rgba(${lSide}, 0.65) !important;
+  background-color: rgba(${lPaper0}, 0.65) !important;
   border-color: rgba(${lPri}, 0.20) !important;
 }
 body.theme-light [data-step-list] [class*="bleed-contain"][class*="pl-3"] {
   border-left-color: rgba(${lPri}, 0.36) !important;
+}
+body.theme-light [data-step-list] [class*="hover:bg-muted"]:hover {
+  background-color: rgba(${lPaper0}, 0.55) !important;
+  border-color: rgba(${lPri}, 0.20) !important;
 }
 /* === KANAGAWA-CUSTOM-SURFACE-END === */`;
 }
@@ -734,8 +901,8 @@ function buildLoadingHtml(cfg) {
   const d = cfg.dark;
   const l = cfg.light;
   const loading = cfg.loading || {};
-  const title = String(loading.title || "Antigravity").replace(/[<>&]/g, "");
-  const subtitle = String(loading.subtitle || "Preparing Kanagawa workspace...").replace(/[<>&]/g, "");
+  const title = escapeHtml(loading.title || "Antigravity");
+  const subtitle = escapeHtml(loading.subtitle || "Preparing Kanagawa workspace...");
   const dWaveRgb = hexToRgb(d.selection) || "45, 79, 103";
   const dBlueRgb = hexToRgb(d.accentBlue) || "126, 156, 216";
   const lPaperRgb = hexToRgb(l.paper3) || "242, 236, 188";
@@ -848,29 +1015,70 @@ function buildLoadingHtml(cfg) {
 `;
 }
 
+function isDisabledAsset(v) {
+  return !v || /^(NONE|off|false)$/i.test(String(v).trim());
+}
+
 function parseArgs(argv) {
   const out = {};
+  const flags = new Set(["list-presets", "dry-run", "no-wallpaper", "no-user-avatar", "no-agent-avatar", "help"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    if (a === "-h" || a === "--help") { out.help = true; continue; }
     if (!a.startsWith("--")) continue;
     const key = a.slice(2);
-    if (key === "list-presets") { out.listPresets = true; continue; }
-    if (key === "dry-run") { out.dryRun = true; continue; }
-    if (key === "no-wallpaper") { out.noWallpaper = true; continue; }
-    out[key] = argv[i + 1];
+    if (flags.has(key)) {
+      if (key === "list-presets") out.listPresets = true;
+      else if (key === "dry-run") out.dryRun = true;
+      else if (key === "no-wallpaper") out.noWallpaper = true;
+      else if (key === "no-user-avatar") out.noUserAvatar = true;
+      else if (key === "no-agent-avatar") out.noAgentAvatar = true;
+      continue;
+    }
+    const next = argv[i + 1];
+    if (next === undefined || next.startsWith("--")) {
+      throw new Error(`Missing value for --${key}`);
+    }
+    out[key] = next;
     i++;
   }
   return out;
 }
 
+function printHelp() {
+  console.log(
+    "Usage: node scripts/apply_kanagawa_config.js [options]\n" +
+    "  --list-presets          Print available preset names\n" +
+    "  --preset <name>         Apply a color preset\n" +
+    "  --wallpaper <path|NONE> Set wallpaper image or NONE to disable\n" +
+    "  --no-wallpaper          Disable wallpaper (solid preset background)\n" +
+    "  --wallpaper-pos <pos>   CSS background-position (e.g. 'right top')\n" +
+    "  --user-avatar <path|NONE>   Set user avatar or NONE to hide\n" +
+    "  --no-user-avatar        Hide user avatar\n" +
+    "  --agent-avatar <path|SVG_STAR|NONE>  Set agent avatar, SVG_STAR, or NONE\n" +
+    "  --no-agent-avatar       Hide agent avatar\n" +
+    "  --dark-primary <hex>    Override dark.primary\n" +
+    "  --dark-blue <hex>       Override dark.accentBlue\n" +
+    "  --dark-aqua <hex>       Override dark.accentAqua\n" +
+    "  --dark-surface <hex>    Override dark.surfaceBase\n" +
+    "  --light-primary <hex>   Override light.primary\n" +
+    "  --dry-run               Validate CSS braces & sizes without writing files"
+  );
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    printHelp();
+    return;
+  }
   if (args.listPresets) {
     console.log("Available presets:", Object.keys(PRESETS).join(", "));
     return;
   }
 
   const cfg = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  cfg.agentAvatar = cfg.agentAvatar || {};
 
   if (args.preset) {
     const p = PRESETS[args.preset];
@@ -886,10 +1094,10 @@ function main() {
   if (args.noWallpaper) cfg.wallpaper = "NONE";
   else if (args.wallpaper !== undefined) cfg.wallpaper = args.wallpaper;
   if (args["wallpaper-pos"]) cfg.wallpaperPosition = args["wallpaper-pos"];
-  if (args["user-avatar"]) cfg.userAvatar = args["user-avatar"];
-  if (args["agent-avatar"]) {
-    cfg.agentAvatar = Object.assign({}, cfg.agentAvatar, { image: args["agent-avatar"] });
-  }
+  if (args.noUserAvatar) cfg.userAvatar = "NONE";
+  else if (args["user-avatar"] !== undefined) cfg.userAvatar = args["user-avatar"];
+  if (args.noAgentAvatar) cfg.agentAvatar.image = "NONE";
+  else if (args["agent-avatar"] !== undefined) cfg.agentAvatar.image = args["agent-avatar"];
   if (args["dark-primary"]) cfg.dark.primary = args["dark-primary"];
   if (args["dark-blue"]) cfg.dark.accentBlue = args["dark-blue"];
   if (args["dark-aqua"]) cfg.dark.accentAqua = args["dark-aqua"];
@@ -952,8 +1160,7 @@ function main() {
     /^[ \t]*--kn-gemini-avatar\s*:\s*(url\("[^"]+"\))\s*;/m,
   ]);
 
-  const disableWallpaper = !cfg.wallpaper || /^(NONE|off|false)$/i.test(String(cfg.wallpaper).trim());
-  if (disableWallpaper) {
+  if (isDisabledAsset(cfg.wallpaper)) {
     cfg.wallpaper = "NONE";
     wpUrl = null;
   } else {
@@ -964,19 +1171,30 @@ function main() {
     }
   }
 
-  const uaPath = resolveAssetPath(cfg.userAvatar);
-  if (uaPath) {
-    uaUrl = fileToDataUrl(uaPath);
-    if (!uaPath.startsWith(THEME_DIR + path.sep)) cfg.userAvatar = "KEEP_EMBEDDED";
+  if (isDisabledAsset(cfg.userAvatar)) {
+    cfg.userAvatar = "NONE";
+    uaUrl = null;
+  } else {
+    const uaPath = resolveAssetPath(cfg.userAvatar);
+    if (uaPath) {
+      uaUrl = fileToDataUrl(uaPath);
+      if (!uaPath.startsWith(THEME_DIR + path.sep)) cfg.userAvatar = "KEEP_EMBEDDED";
+    }
   }
 
-  const aa = cfg.agentAvatar || {};
-  const aaPath = resolveAssetPath(aa.image);
-  if (aaPath) {
-    aaUrl = fileToDataUrl(aaPath);
-    if (!aaPath.startsWith(THEME_DIR + path.sep)) cfg.agentAvatar.image = "KEEP_EMBEDDED";
-  } else if (aa.image === "SVG_STAR") {
-    aaUrl = buildGeminiStarSvgUrl(aa.bgStops, aa.iconStops);
+  const aa = cfg.agentAvatar;
+  if (isDisabledAsset(aa.image)) {
+    aa.image = "NONE";
+    aaUrl = null;
+  } else {
+    const aaPath = resolveAssetPath(aa.image);
+    if (aaPath) {
+      aaUrl = fileToDataUrl(aaPath);
+      if (!aaPath.startsWith(THEME_DIR + path.sep)) aa.image = "KEEP_EMBEDDED";
+    } else if (/^SVG_STAR$/i.test(String(aa.image).trim())) {
+      aa.image = "SVG_STAR";
+      aaUrl = buildGeminiStarSvgUrl(aa.bgStops, aa.iconStops);
+    }
   }
 
   // Strip old :root { --kn-* } asset block or prior KANAGAWA-EMBEDDED-ASSETS block
@@ -1009,10 +1227,18 @@ function main() {
     assetRules.push(
       `[data-testid="agent-response"] [data-step-list] > div[class~="px-2"][class~="py-1"]::before {\n  background-image: ${aaUrl} !important;\n}`
     );
+  } else {
+    assetRules.push(
+      `[data-testid="agent-response"] [data-step-list] > div[class~="px-2"][class~="py-1"] { margin-top: 0 !important; }\n[data-testid="agent-response"] [data-step-list] > div[class~="px-2"][class~="py-1"]::before { display: none !important; content: none !important; }`
+    );
   }
   if (uaUrl) {
     assetRules.push(
       `body .agy-user-bubble-frame::before {\n  background-image: ${uaUrl} !important;\n}`
+    );
+  } else {
+    assetRules.push(
+      `body .agy-user-bubble-frame { margin-top: 0 !important; margin-right: 0 !important; }\nbody .agy-user-bubble-frame::before { display: none !important; content: none !important; }`
     );
   }
   assetRules.push("/* === KANAGAWA-EMBEDDED-ASSETS-END === */");

@@ -17,7 +17,9 @@ param(
     [switch]$PickWallpaper,
     [switch]$NoWallpaper,
     [switch]$PickUserAvatar,
+    [switch]$NoUserAvatar,
     [switch]$PickAgentAvatar,
+    [switch]$NoAgentAvatar,
     [switch]$Menu,
     [switch]$NoReload
 )
@@ -80,11 +82,12 @@ if ($Menu) {
             if (-not $AgentAvatar) { Write-Host "[kanagawa] Cancelled / Da huy."; exit 0 }
         }
         "4" {
-            $allPresets = @(
-                "kanagawa-wave", "kanagawa-dragon", "sakura-dusk", "midnight-aqua",
-                "catppuccin-mocha", "rose-pine", "tokyo-night", "nord-frost",
-                "everforest", "gruvbox-warm", "vesper-minimal", "oxocarbon"
-            )
+            $presetLine = (& node $ApplyScript --list-presets) | Select-Object -First 1
+            $allPresets = @(($presetLine -replace '^Available presets:\s*', '') -split ',\s*' | Where-Object { $_ })
+            if ($allPresets.Count -eq 0) {
+                Write-Host "[kanagawa] Could not load presets from apply_kanagawa_config.js." -ForegroundColor Red
+                exit 1
+            }
             Write-Host ""
             for ($idx = 0; $idx -lt $allPresets.Count; $idx++) {
                 Write-Host ("  [{0,2}] {1}" -f ($idx + 1), $allPresets[$idx])
@@ -109,8 +112,10 @@ if ($Preset)            { $nodeArgs += @("--preset", $Preset) }
 if ($NoWallpaper)       { $nodeArgs += "--no-wallpaper" }
 elseif ($Wallpaper)     { $nodeArgs += @("--wallpaper", $Wallpaper) }
 if ($WallpaperPosition) { $nodeArgs += @("--wallpaper-pos", $WallpaperPosition) }
-if ($UserAvatar)        { $nodeArgs += @("--user-avatar", $UserAvatar) }
-if ($AgentAvatar)       { $nodeArgs += @("--agent-avatar", $AgentAvatar) }
+if ($NoUserAvatar)      { $nodeArgs += "--no-user-avatar" }
+elseif ($UserAvatar)    { $nodeArgs += @("--user-avatar", $UserAvatar) }
+if ($NoAgentAvatar)     { $nodeArgs += "--no-agent-avatar" }
+elseif ($AgentAvatar)   { $nodeArgs += @("--agent-avatar", $AgentAvatar) }
 if ($DarkPrimary)       { $nodeArgs += @("--dark-primary", $DarkPrimary) }
 if ($DarkBlue)          { $nodeArgs += @("--dark-blue", $DarkBlue) }
 if ($DarkAqua)          { $nodeArgs += @("--dark-aqua", $DarkAqua) }
